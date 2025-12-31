@@ -199,10 +199,13 @@ cf_fit <- function(
     }
     for (fo in indx[2]:indx[length(indx)]){
       for (x in seq_along(n_alpha)) {
-        fo_idx <- which(obj$alpha_optiaml[[x]]$idx == fo-1)
+        fo_idx <- which(obj$alpha_optimal[[x]]$idx == fo-1)
         for (h in 1:obj$params$fh) {
           hn <- paste0("h", h)
-          event <- update_e_event(fo-h, x, h)
+          event <- NA
+          if ( fo - h >= indx[1]) {
+            event <- update_e_event(fo-h, x, h)
+          }
           if (is.na(event)) {
             update_quantile(fo, x, hn, q_scp(fo, n_alpha[x], h)$mean_q)
             next
@@ -212,7 +215,6 @@ cf_fit <- function(
           last_alpha <- ifelse(last_alpha > 0.5, 1-last_alpha, last_alpha)
           nominal_alpha <- ifelse(n_alpha[x] < 0.5, n_alpha[x], 1-n_alpha[x])
           new_alpha <- last_alpha + obj$params$lr * (nominal_alpha - event)
-
           if (fo %in% obj$params_alpha[[x]]$idx) {
             obj$alpha_optimal[[x]][[hn]][fo_idx] <- new_alpha
           } else {

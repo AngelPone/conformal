@@ -56,24 +56,24 @@ c_scp1$UPPER$`95%`[55:153, "h=3"] - c_scp2$quantile$`97.5%`$h3
 
 
 # Adaptive conformal prediction
-c_acp1 <- conformalForecast::acp(fcasts, ncal = 50, rolling = TRUE)
+c_acp1 <- acp(fcasts, ncal = 50, rolling = TRUE, quantiletype = 7)
 
 fcasts2 <- cf_init(series[1:102], ncal = 50, f = function(x, h) {
   mdl <- Arima(x, order = c(2, 0, 0)) |> forecast(h = h)
   as.numeric(mdl$mean)
 }, fh = 3)
-c_acp2 <- cf_fit(fcasts2, method = "acp", rolling = TRUE, quantile_type = 1)
+c_acp2 <- cf_fit(fcasts2, method = "acp", rolling = TRUE, quantile_type = 7)
 c_acp2_updated <- cf_update(c_acp2, series[103:200])
 
-c_acp1$LOWER$`95%`[51:151, "h=1"] - c_acp2_updated$quantile$`2.5%`$h1
-c_acp1$LOWER$`95%`[53:152, "h=2"] - c_acp2_updated$quantile$`2.5%`$h2[2:101]
-c_acp1$LOWER$`95%`[55:153, "h=3"] - c_acp2_updated$quantile$`2.5%`$h3[3:101]
+abs(c_acp1$LOWER$`95%`[51:151, "h=1"] - c_acp2_updated$quantile$`2.5%`$h1)
+max(abs(c_acp1$LOWER$`95%`[53:152, "h=2"] - c_acp2_updated$quantile$`2.5%`$h2[2:101]))
+max(abs(c_acp1$LOWER$`95%`[55:153, "h=3"] - c_acp2_updated$quantile$`2.5%`$h3[3:101]))
 
 
-c_acp1$UPPER$`95%`[51:151, "h=1"] - c_acp2_updated$quantile$`97.5%`$h1
+abs(c_acp1$UPPER$`95%`[51:151, "h=1"] - c_acp2_updated$quantile$`97.5%`$h1)
 c_acp1$UPPER$`95%`[53:152, "h=2"] - c_acp2_updated$quantile$`97.5%`$h2[2:101]
-c_acp1$UPPER$`95%`[55:153, "h=3"] - c_acp2_updated$quantile$`97.5%`$h3[3:101]
-
+abs(c_acp1$UPPER$`95%`[55:153, "h=3"])
+c_acp2_updated$quantile$`97.5%`$h3[3:101]
 
 # pide_idxe_idx
 fcasts <- cvforecast(series, forecastfun = function(x, h, level) {

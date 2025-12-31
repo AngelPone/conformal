@@ -123,9 +123,6 @@ cf_update <- function(obj, new_x) {
         past_h <- obj$lr[fo_idx, paste0("h", 1:(h-1))]
         m2 <- predict(mdl2, newdata=past_h)
         obj$lr[[paste0("h", h)]][fo_idx] <<- m2
-        # if (h == 2) {
-        #   print(sprintf("lr: %.5f, ma: %.5f", m2, m1))
-        # }
         return( (m1+m2) / 2)
       }
     }
@@ -164,9 +161,9 @@ cf_update <- function(obj, new_x) {
           event <- update_e_event(fo - h, x, h) # update event at last fo
           last_alpha <- obj$alpha_optimal[[x]][[hn]][q_idx]
           nominal_alpha <- ifelse(n_alpha[x] < 0.5, n_alpha[x], 1-n_alpha[x])
+          last_alpha <- ifelse(is.na(last_alpha), nominal_alpha, last_alpha)
           new_alpha <- last_alpha + obj$params$lr * (nominal_alpha - event)
-          new_alpha <- ifelse(is.na(new_alpha), n_alpha[x], new_alpha)
-          new_alpha <- ifelse(n_alpha[x] < 0.5, new_alpha, 1-new_alpha)
+          new_alpha <- ifelse(is.na(new_alpha), nominal_alpha, new_alpha)
           if (fo %in% obj$alpha_optimal[[x]]$idx) {
             obj$alpha_optimal[[x]][[hn]][q_idx + 1] <- new_alpha
           } else {
@@ -196,9 +193,6 @@ cf_update <- function(obj, new_x) {
           update_qs(fo, x, hn, p_ctrl)
           mean <- obj$mean[[hn]][[q_idx+1]]
           update_quantile(fo, x, hn, ifelse(n_alpha[x] < 0.5, mean - new_q, mean + new_q))
-          # if ((h == 2) & (n_alpha[x] > 0.5)) {
-          #   print(sprintf("t:%d, lr:%.3f, last_q:%.3f, P:%.3f, pe: %.3f, I:%.3f, D:%.3f, qs:%.3f", fo-51, lr, last_q, p_ctrl, pe, i_ctrl, d_ctrl_x, new_q))
-          # }
         }
       }
     }
